@@ -14,11 +14,7 @@ jobs:
 
       - name: kelimece.gba derle
         run: |
-          docker run --rm \
-            -v "${{ github.workspace }}:/work" \
-            -w /work \
-            devkitpro/devkitarm:latest \
-            bash -c "export PATH=/opt/devkitpro/devkitarm/bin:/opt/devkitpro/tools/bin:\$PATH && arm-none-eabi-gcc -mcpu=arm7tdmi -mtune=arm7tdmi -mthumb -mthumb-interwork -O2 -Wall -specs=gba.specs main.c -o kelimece.elf && arm-none-eabi-objcopy -O binary kelimece.elf kelimece.gba && gbafix kelimece.gba -tKELIMECE"
+          docker run --rm -v "$GITHUB_WORKSPACE:/work" -w /work devkitpro/devkitarm:latest bash -c 'set -e; [ -f /etc/profile.d/devkit-env.sh ] && . /etc/profile.d/devkit-env.sh; export DEVKITPRO="${DEVKITPRO:-/opt/devkitpro}"; export DEVKITARM="${DEVKITARM:-$DEVKITPRO/devkitARM}"; export PATH="$DEVKITARM/bin:$DEVKITPRO/tools/bin:$PATH"; for cmd in arm-none-eabi-gcc arm-none-eabi-objcopy gbafix; do command -v "$cmd" >/dev/null || { echo "BULUNAMADI: $cmd"; ls -la /opt/devkitpro "$DEVKITARM/bin" "$DEVKITPRO/tools/bin" 2>&1 || true; exit 1; }; done; arm-none-eabi-gcc -mcpu=arm7tdmi -mtune=arm7tdmi -mthumb -mthumb-interwork -O2 -Wall -specs=gba.specs main.c -o kelimece.elf; arm-none-eabi-objcopy -O binary kelimece.elf kelimece.gba; gbafix kelimece.gba -tKELIMECE; ls -lh kelimece.gba'
 
       - name: Derlenen ROM dosyasini yukle
         uses: actions/upload-artifact@v4
