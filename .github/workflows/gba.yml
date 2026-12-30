@@ -1,0 +1,28 @@
+name: GBA Derleme
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dosyalari indir
+        uses: actions/checkout@v4
+
+      - name: kelimece.gba derle
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}:/work" \
+            -w /work \
+            devkitpro/devkitarm:latest \
+            bash -c "export PATH=/opt/devkitpro/devkitarm/bin:/opt/devkitpro/tools/bin:\$PATH && arm-none-eabi-gcc -mcpu=arm7tdmi -mtune=arm7tdmi -mthumb -mthumb-interwork -O2 -Wall -specs=gba.specs main.c -o kelimece.elf && arm-none-eabi-objcopy -O binary kelimece.elf kelimece.gba && gbafix kelimece.gba -tKELIMECE"
+
+      - name: Derlenen ROM dosyasini yukle
+        uses: actions/upload-artifact@v4
+        with:
+          name: kelimece-gba
+          path: kelimece.gba
+          if-no-files-found: error
